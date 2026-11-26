@@ -5,9 +5,9 @@ import {documentationFiles} from './public-docs.mjs';
 import {FeedRateLimit,clientAddress,isBrowserNavigation} from './feed-rate-limit.mjs';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.xml':'application/xml; charset=utf-8'};
 const assets=new Set(['index.html','app.js','style.css','stats.json','sources.json','NOTICE.md','packettale-icon.svg','packettale-logo.png','packettale-wordmark.svg','favicon.ico','robots.txt','sitemap.xml',...Object.values(documentationFiles)]);
-export function createFeedServer({getSnapshot,publicHostname='',requireHttps=false,feedRefreshSeconds=0}){
+export function createFeedServer({getSnapshot,publicHostname='',requireHttps=false,feedRefreshSeconds=0,feedMaxRequests=50}){
   if(publicHostname&&!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(publicHostname))throw Error('Invalid public hostname');
-  const limiter=feedRefreshSeconds?new FeedRateLimit({seconds:feedRefreshSeconds}):null;
+  const limiter=feedRefreshSeconds?new FeedRateLimit({seconds:feedRefreshSeconds,requests:feedMaxRequests}):null;
   return createServer({headersTimeout:15000,requestTimeout:30000,keepAliveTimeout:5000,maxHeaderSize:16384},async(req,res)=>{
     const loopback=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
     const forwarded=loopback?req.headers['x-forwarded-proto']:undefined;
@@ -30,7 +30,7 @@ export function createFeedServer({getSnapshot,publicHostname='',requireHttps=fal
       const allowed=assets.has(name)||name.endsWith('.txt')&&manifest.feeds[name.slice(0,-4)]||name.startsWith('statistics/')&&name.endsWith('.json')&&(manifest.categories[name.slice(11,-5)]||manifest.bundles?.[name.slice(11,-5)]||name.startsWith('statistics/groups/')&&manifest.groups?.[name.slice(18,-5)]?.statisticsUrl===name);
       if(!allowed)throw Error('Not a public artifact');
       if(limiter&&!isBrowserNavigation(req)&&name.endsWith('.txt')&&manifest.feeds[name.slice(0,-4)]){
-        const result=limiter.check(clientAddress(req),name,req.method);
+        const result=limiter.check(clientAddress(req),name);
         if(!result.allowed){res.writeHead(429,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store','Retry-After':String(result.retryAfter)});res.end(req.method==='HEAD'?undefined:'Refresh limit exceeded. Try again after the Retry-After interval.\n');return;}
       }
       const file=resolve(directory,name);if(!file.startsWith(resolve(directory)+sep))throw Error('Outside public output');

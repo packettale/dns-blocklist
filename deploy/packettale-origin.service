@@ -13,6 +13,7 @@ Environment=PORT=80
 Environment=PUBLIC_HOSTNAME=blocklist.packettale.com
 Environment=REQUIRE_HTTPS=true
 Environment=FEED_MIN_REFRESH_SECONDS=300
+Environment=FEED_MAX_REQUESTS=50
 Environment=NODE_OPTIONS=--max-old-space-size=128
 ExecStart=/opt/dns-ip-blocklist-runtime/bin/node /opt/dns-ip-blocklist/src/origin.mjs
 Restart=on-failure

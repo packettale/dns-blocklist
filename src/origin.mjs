@@ -19,7 +19,7 @@ async function refresh(){
   }finally{refreshing=false;}
 }
 await refresh();
-const server=createFeedServer({getSnapshot:()=>active,publicHostname:process.env.PUBLIC_HOSTNAME||'',requireHttps:process.env.REQUIRE_HTTPS==='true',feedRefreshSeconds:Number(process.env.FEED_MIN_REFRESH_SECONDS||0)});
+const server=createFeedServer({getSnapshot:()=>active,publicHostname:process.env.PUBLIC_HOSTNAME||'',requireHttps:process.env.REQUIRE_HTTPS==='true',feedRefreshSeconds:Number(process.env.FEED_MIN_REFRESH_SECONDS||0),feedMaxRequests:Number(process.env.FEED_MAX_REQUESTS||50)});
 server.listen(Number(process.env.PORT||80),process.env.HOST||'127.0.0.1',()=>console.log('packettale origin ready.'));
 const timer=setInterval(()=>refresh().catch(error=>console.error('Snapshot refresh failed; previous snapshot retained: '+error.message)),5000);
 function stop(){clearInterval(timer);server.close();}

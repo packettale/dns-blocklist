@@ -16,6 +16,7 @@ import {ensureBuildSpace} from './disk-space.mjs';
 import {parseTorSummary} from './tor-source.mjs';
 import {normalizedDigest,buildFingerprint} from './build-inputs.mjs';
 import {createGitHubEligibility} from './github-source.mjs';
+import {originalSourceDate} from './source-date.mjs';
 
 const project=resolve(fileURLToPath(new URL('..',import.meta.url)));
 export const ageDays=(date,now=Date.now())=>(now-new Date(date).getTime())/86400000;
@@ -69,7 +70,12 @@ export async function run({root=project,outputDir,baselineDir,fetchImpl=fetch,en
         const days=ageDays(result.lastModified,now);if(!result.lastModified||!Number.isFinite(days)||days < -1||days>spec.maxAgeDays)throw Error('Official URLhaus export lacks recent timestamp evidence');
         return {...spec,eligible:true,updatedAt:result.lastModified,version:result.sha256,activeEvidence:spec.provenance,statusPolicy:'Authenticated official DNS export with recent Last-Modified evidence'};
       }
-      if(spec.registryId)return {...spec,...registryEligibility(spec,registry,now)};
+      if(spec.registryId){
+        const source={...spec,...registryEligibility(spec,registry,now)};
+        if(!source.eligible)return source;
+        const sourceUpdatedAt=await originalSourceDate(source,{downloader,fetchImpl,now,timeoutMs:settings.timeoutMs});
+        return {...source,sourceUpdatedAt};
+      }
       if(spec.githubPath){
         return await githubEligibility(spec);
       }
@@ -145,7 +151,7 @@ export async function run({root=project,outputDir,baselineDir,fetchImpl=fetch,en
     const item=a.duplicateOf?undefined:outcomes.find(o=>o.source.id===a.id),index=loaded.indexOf(item);
     return {id:a.id,name:a.name||a.id,provider:a.provider||null,role:a.rank?'primary':a.role,eligible:a.eligible,selected:!!item?.acceptedPath,
       category:a.category||'categorized',additionalCategories:a.additionalCategories||[],state:a.duplicateOf?'duplicate':item?.state||(a.eligible?'not-selected':'excluded'),duplicateOf:a.duplicateOf||null,
-      reason:item?.error||a.reason||null,updatedAt:item?.updatedAt||a.updatedAt||null,version:item?.version||a.version||null,url:a.url||null,upstreamUrl:a.upstreamUrl||a.url||null,homepage:a.homepage||null,license:a.license,provenance:a.provenance||a.homepage,
+      reason:item?.error||a.reason||null,updatedAt:a.registryId?(a.sourceUpdatedAt??null):(item?.updatedAt||a.updatedAt||null),version:item?.version||a.version||null,url:a.url||null,upstreamUrl:a.upstreamUrl||a.url||null,homepage:a.homepage||null,license:a.license,provenance:a.provenance||a.homepage,
       catalogs:a.catalogs||[a.catalog].filter(Boolean),catalogEvidence:a.catalogEvidence||null,trustEvidence:a.trustEvidence||null,statusPolicy:a.statusPolicy||null,note:a.note||null,
       validation:a.validation||'Upstream classification; no independent per-entry accuracy claim',independence:a.independence||'May reuse other feeds; matching entries do not prove independent confirmation',
       acceptedEntries:item?.acceptedEntries||0,effectiveEntries:index>=0?sourceCounts[index]:0,ignoredLines:item?.ignoredLines||0,originalHeaders:item?.headers||[],licenseText:item?.licenseText||null,

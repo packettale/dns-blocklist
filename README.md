@@ -18,9 +18,9 @@ Every filtering feed contains one sorted, deduplicated domain or IP per line, wi
 
 ## Updates
 
-Upstreams are checked every 24 hours. Feeds are rebuilt only when accepted source data, membership or filtering policies change. Failed checks retain the last validated snapshot. Publication times are shown in UTC.
+Upstreams are checked every 24 hours. Feeds are rebuilt only when accepted source data, verified source dates, membership or filtering policies change. Failed checks retain the last validated snapshot. Publication times are shown in UTC. Source updated dates use the original feed’s file revision or producer timestamp. Unverified source dates are shown as —.
 
-Configure automatic refresh on your device using a stable feed URL. Automated clients should poll no more than once every five minutes.
+Configure automatic refresh on your device using a stable feed URL. Automated clients can make up to 50 requests per feed, per public IP, in each five-minute window. GET and HEAD requests share this allowance. Excess requests receive HTTP 429 with a Retry-After interval.
 
 ## Data
 
