@@ -22,7 +22,7 @@ Choose the categories you need. All-category feeds include service and content r
 
 Add categories gradually and check your blocked requests if something stops working. Large feeds may exceed your device's available memory. More entries do not guarantee better protection.
 
-The website has light and dark themes. Expand a combined feed to see its categories. Mixed-purpose upstream lists stay mixed; their entries are not split into ads, tracking and malware. Source revision dates tell you when the file changed, not when each entry was checked.
+The website has light and dark themes. Expand a combined feed to see its categories. Mixed-purpose upstream lists stay mixed; their entries are not split into ads, tracking and malware. Source dates show when the list changed. Individual entries may be outdated or incorrectly listed.
 
 ## Updates
 
