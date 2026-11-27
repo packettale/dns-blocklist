@@ -16,6 +16,12 @@ Individual categories and combined category feeds are available in the [feed cat
 
 Every filtering feed contains one sorted, deduplicated domain or IP per line, without hosts-file prefixes or comments. Use domain feeds for DNS filtering and IP feeds for firewalls.
 
+## Choosing feeds
+
+Start with the categories you need. All-category feeds include optional service and content restrictions and are not recommended for general-purpose blocking. Newly registered domains can include legitimate websites. Add categories gradually, review false positives and check your device’s memory capacity before loading large feeds. Total entry counts do not measure protection quality.
+
+The website supports light and dark themes and shows the exact category membership of each combined feed. Mixed-purpose upstream lists remain mixed; entries are not individually separated into ads, tracking and malware. Source revision dates do not establish per-entry freshness.
+
 ## Updates
 
 Upstreams are checked every 24 hours. Feeds are rebuilt only when accepted source data, verified source dates, membership or filtering policies change. Failed checks retain the last validated snapshot. Publication times are shown in UTC. Source updated dates use the original feed’s file revision or producer timestamp. Unverified source dates are shown as —.

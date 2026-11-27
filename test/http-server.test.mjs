@@ -24,6 +24,9 @@ test('feed server handles conditional refresh, snapshot changes and private-path
   await mkdir(join(a,'statistics'));await writeFile(join(a,'statistics','protection.json'),'{}');snapshot.manifest.documentation=documentationFiles;snapshot.manifest.bundles={protection:{}};
   const markdown=await fetch(url+'/index.md');assert.equal(markdown.status,200);assert.equal(markdown.headers.get('content-type'),'text/markdown; charset=utf-8');assert.equal(await markdown.text(),'# Public data\n');assert(markdown.headers.get('link').includes('llms.txt'));
   assert.equal((await fetch(url+'/llms.txt')).status,200);assert.equal((await fetch(url+'/private-review.md')).status,404);
+  for(const [name,content,type]of [['InterVariable.woff2','font bytes','font/woff2'],['theme.js','document.documentElement.dataset.theme="light";','text/javascript; charset=utf-8'],['logo.svg','<svg/>','image/svg+xml']]){
+    await writeFile(join(a,name),content);const asset=await fetch(url+'/'+name);assert.equal(asset.status,200);assert.equal(asset.headers.get('content-type'),type);assert.equal(await asset.text(),content);
+  }
   const html=await fetch(url+'/');assert(html.headers.get('link').includes('rel="alternate"; type="text/markdown"'));
   const bundleStats=await fetch(url+'/statistics/protection.json');assert.equal(bundleStats.status,200);assert(bundleStats.headers.get('link').includes('../llms.txt'));
   snapshot={directory:b,manifest:{feeds:{ads:{sha256:sha256('beta.com\n')}},categories:{}}};

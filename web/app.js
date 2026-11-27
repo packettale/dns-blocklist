@@ -7,7 +7,7 @@ for(const [key,name]of Object.entries({amazon:'Amazon',apple:'Apple',google:'Goo
 for(const [key,name]of Object.entries({no:'Nordic',pl:'Polish',ko:'Korean',vn:'Vietnamese',sv:'Swedish',ir:'Persian',mk:'Macedonian',zh:'Chinese',id:'Indonesian',tr:'Turkish',hu:'Hungarian',lt:'Lithuanian',he:'Hebrew',ua:'Ukrainian'}))labels['regional-'+key]=name+' ads / trackers';
 let data,scopeGeneration=0,format='domains',query='',toastTimer;
 try{const saved=localStorage.getItem('dns-ip-blocklist:format');if(['domains','ips','both'].includes(saved))format=saved;}catch{}
-const scopes=new Map(),openGroups=new Map();
+const scopes=new Map(),openGroups=new Map([['combined',true]]),openMemberships=new Set();
 const icons={copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',chevron:'<path d="m9 5 7 7-7 7"/>',check:'<path d="m5 12 4 4L20 5"/>'};
 function icon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML=icons[name];return svg;}
 function el(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
@@ -39,6 +39,13 @@ function actions(name,counts,{bundle=false}={}){
   const download=safeLink(value.path,undefined);download.className=bundle?'button button-secondary bundle-download':'row-download';download.download=value.path.split('/').at(-1);download.setAttribute('aria-label',`Download ${label} ${value.kind} .txt`);download.title='Download .txt';download.append(icon('download'));if(bundle)download.append(document.createTextNode('.txt'));
   box.append(copy,download);return box;
 }
+function membership(name,categories){
+  const details=el('details',undefined,'membership');details.open=openMemberships.has(name);
+  details.append(el('summary','View included categories'));
+  const list=el('ul');for(const category of categories)list.append(el('li',labelFor(category)));details.append(list);
+  details.addEventListener('toggle',()=>{if(details.isConnected){if(details.open)openMemberships.add(name);else openMemberships.delete(name);}});
+  return details;
+}
 function setFormat(value){format=value;try{localStorage.setItem('dns-ip-blocklist:format',value);}catch{}renderCollections();}
 function searchMatch(name){
   const aliases={social:'facebook meta instagram tiktok twitter snapchat',tor:'tor nodes anonymizer',telemetry:'windows office microsoft telemetry','attacking-ips':'ip reputation attackers suspicious',adult:'porn pornography nsfw',violence:'gore violence nsfw'};
@@ -59,10 +66,12 @@ function renderCollections(){
     summary.append(el('span',number(names.length),'group-count'));summary.addEventListener('click',()=>{if(!query)openGroups.set(section.id,!details.open);});details.addEventListener('toggle',updateExpand);
     const list=el('ul',undefined,'category-list');
     const group=data.groups?.[section.id];
-    if(group){const name=group.feed,value=selection(name,group),item=el('li',undefined,'category-item combined-item group-combined-item'),info=el('div',undefined,'row-info');item.dataset.category=name;info.append(el('div','Combined','category-name'),el('div',`${group.categories.length} categories · ${number(value.count)} ${value.kind}`,'category-meta'));item.append(info,actions(name,group));list.append(item);}
+    if(group){const name=group.feed,value=selection(name,group),item=el('li',undefined,'category-item combined-item group-combined-item'),info=el('div',undefined,'row-info');item.dataset.category=name;info.append(el('div','Combined','category-name'),el('div',`${group.categories.length} categories · ${number(value.count)} ${value.kind}`,'category-meta'));info.append(membership(name,group.categories));item.append(info,actions(name,group));list.append(item);}
     for(const name of names){const combined=section.id==='combined',counts=combined?data.feeds[name]:data.categories[name],value=selection(name,counts),item=el('li',undefined,combined?'category-item combined-item':'category-item'),info=el('div',undefined,'row-info');item.dataset.category=name;
-      const membership=combined?`${name==='protection'?data.bundles.protection.categories.length:all.length} categories · `:'';
-      info.append(el('div',labelFor(name),'category-name'),el('div',`${membership}${number(value.count)} ${value.kind}`,'category-meta'));item.append(info,actions(name,counts));list.append(item);
+      const membershipText=combined?`${name==='protection'?data.bundles.protection.categories.length:all.length} categories · `:'';
+      info.append(el('div',labelFor(name),'category-name'),el('div',`${membershipText}${number(value.count)} ${value.kind}`,'category-meta'));if(combined)info.append(membership(name,name==='protection'?data.bundles.protection.categories:all));
+      if(name==='newly-registered-domains')info.append(el('p','Optional, aggressive filtering. Newly registered domains can include legitimate websites. Enable this category only if you intend to restrict recently registered domains.','category-notice'));
+      item.append(info,actions(name,counts));list.append(item);
     }
     details.append(summary,list);container.append(details);
   }
@@ -105,7 +114,7 @@ $('category-search').addEventListener('input',event=>{query=event.target.value.t
 for(const button of document.querySelectorAll('[data-format]'))button.addEventListener('click',()=>setFormat(button.dataset.format));
 $('expand-categories').addEventListener('click',()=>{const groups=[...$('category-catalog').querySelectorAll('.category-group')],open=!groups.every(g=>g.open);for(const group of groups){group.open=open;if(!query)openGroups.set(group.dataset.group,open);}updateExpand();});
 $('statistics').addEventListener('toggle',()=>{if($('statistics').open)loadScope().catch(scopeError);});
-document.querySelector('.source-nav').addEventListener('click',event=>{event.preventDefault();$('statistics').open=true;$('statistics').scrollIntoView({behavior:'smooth',block:'start'});$('statistics').querySelector('summary').focus({preventScroll:true});});
+document.querySelector('.source-nav').addEventListener('click',event=>{event.preventDefault();$('statistics').open=true;$('statistics').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});$('statistics').querySelector('summary').focus({preventScroll:true});});
 $('category-scope').addEventListener('change',()=>loadScope().catch(scopeError));
 for(const id of ['compare-a','compare-b'])$(id).addEventListener('change',()=>data&&renderPair());
 refresh();setInterval(refresh,300000);

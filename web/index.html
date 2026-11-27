@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="packettale dns-blocklist: categorized domain and IP blocklists for ads, trackers, malware and optional internet services. Plain TXT feeds, source counts and overlap statistics.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#2463eb">
   <title>packettale dns-blocklist — Domain &amp; IP Filtering Lists</title>
   <link rel="canonical" href="https://blocklist.packettale.com/">
   <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
@@ -22,25 +22,37 @@
   <meta name="twitter:description" content="Categorized domain and IP blocklists, TXT feeds and source statistics.">
   <meta name="twitter:image" content="https://blocklist.packettale.com/packettale-logo.png?v=3">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"packettale dns-blocklist","url":"https://blocklist.packettale.com/","description":"Categorized domain and IP filtering lists with plain TXT feeds and upstream statistics.","publisher":{"@type":"Organization","name":"packettale","logo":"https://blocklist.packettale.com/packettale-logo.png?v=3"}}</script>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="alternate" type="text/markdown" href="index.md" title="Markdown">
   <link rel="describedby" href="llms.txt">
-  <script src="app.js" defer></script>
+  <script src="theme.js?v=1"></script>
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
-<main>
-  <header class="masthead">
-    <h1 class="brand"><img src="packettale-wordmark.svg?v=5" alt="packettale" width="228" height="43"><span class="project-name">dns-blocklist</span></h1>
-    <a class="source-nav" href="#statistics">Sources <span id="source-count"></span></a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="https://packettale.com/" aria-label="PacketTale home"><img class="light-logo" src="logo-light.svg" alt="PacketTale" width="180" height="34"><img class="dark-logo" src="logo.svg" alt="PacketTale" width="180" height="34"></a>
+    <nav aria-label="Main navigation"><a href="#lists">Blocklists</a><a class="source-nav" href="#statistics">Sources <span id="source-count"></span></a><a class="resource-link" href="https://github.com/packettale/dns-blocklist">GitHub</a><a class="resource-link" href="index.md">Markdown</a><a class="resource-link" href="sources.json">Source data</a><a class="resource-link" href="NOTICE.md">Attribution &amp; licenses</a></nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg></button>
+  </div>
+</header>
+<main id="main">
+  <header class="intro">
+    <p class="eyebrow">PacketTale blocklist catalog</p>
+    <h1>Choose what your<br>network <em>blocks.</em></h1>
+    <p class="intro-copy">Browse categorized domain and IP feeds from third-party maintainers. Choose the filters that fit your network.</p>
   </header>
   <div class="overview" aria-label="Snapshot totals">
     <div><strong id="domain-total">—</strong><span>total domains</span></div>
     <div><strong id="ip-total">—</strong><span>total IPs</span></div>
     <div class="snapshot">Updated <time id="updated"></time></div>
   </div>
+  <p class="count-note">Total entries across the catalog. A larger count does not necessarily mean better protection.</p>
   <div id="error" class="notice" role="alert" hidden></div>
   <section id="lists" aria-label="Filtering lists">
     <noscript><p><a href="feeds.md">Category feeds</a> · <a href="index.md">Totals</a> · <a href="sources.md">Sources</a></p></noscript>
+    <aside class="selection-notice" aria-label="Choosing feeds"><strong>Start with the categories you need.</strong><p>“All categories” includes optional service and content restrictions and is not recommended for general-purpose blocking. It can disrupt legitimate websites and apps.</p></aside>
     <div class="toolbar">
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="category-search" placeholder="Search categories" aria-label="Search categories" autocomplete="off"><span id="search-count"></span></label>
       <div class="format-switch" role="group" aria-label="Feed format">
@@ -55,20 +67,26 @@
       <div id="catalog-empty" class="empty" hidden>0 matching categories</div>
     </section>
   </section>
+  <details class="usage-help">
+    <summary>Before you add a feed</summary>
+    <div class="help-content"><p>False positives are possible. Add categories gradually and review blocked requests if something stops working. Large feeds may exceed your device’s available memory.</p><p>Use domain feeds for DNS filtering and IP feeds for firewalls. Check which format your software accepts.</p><a href="https://github.com/packettale/dns-blocklist/issues">Report a feed issue</a></div>
+  </details>
   <details id="statistics" class="statistics">
     <summary><span>Sources &amp; overlaps</span><span id="statistics-source-count" class="category-count"></span></summary>
     <div class="statistics-content">
+      <p class="source-note">PacketTale combines and organizes third-party blocklists. Mixed-purpose sources remain in mixed categories; their entries are not individually separated into ads, tracking, and malware.</p>
       <div class="overlap-totals"><div><strong id="shared-total">—</strong><span>entries in multiple feeds</span></div><div><strong id="individual-total">—</strong><span>entries in one feed</span></div></div>
       <div class="statistics-toolbar"><label for="category-scope">Category</label><select id="category-scope"><option value="all">All categories</option></select></div>
+      <p class="date-note">“Source updated” identifies the upstream file revision, not when every entry was checked. A recent update does not establish that every domain remains active or harmful.</p>
       <div class="table-wrap"><table class="sources-table">
-        <thead><tr><th>Source</th><th>Domains</th><th>IPs</th><th>Shared domains</th><th>Shared IPs</th><th>Unique domains</th><th>Unique IPs</th><th>Updated (UTC)</th><th>Feed</th></tr></thead>
+        <thead><tr><th>Source</th><th>Domains</th><th>IPs</th><th>Shared domains</th><th>Shared IPs</th><th>Unique domains</th><th>Unique IPs</th><th>Source updated (UTC)</th><th>Feed</th></tr></thead>
         <tbody id="sources-body"></tbody>
       </table></div>
       <div class="comparison"><label>Compare <select id="compare-a" aria-label="First source"></select></label><label>with <select id="compare-b" aria-label="Second source"></select></label></div>
       <p class="pair-result"><strong id="pair-domains">—</strong> matching domains <span>·</span> <strong id="pair-ips">—</strong> matching IPs</p>
     </div>
   </details>
-  <footer><a href="https://github.com/packettale/dns-blocklist">GitHub</a><a href="index.md">Markdown</a><a href="sources.json">Source data</a><a href="NOTICE.md">Attribution &amp; licenses</a></footer>
+  <footer><p class="license-note">The MIT license covers PacketTale’s code. Upstream list data retains its original licensing terms. <a href="NOTICE.md">Attribution &amp; licenses</a></p><div class="footer-links"><a href="https://packettale.com/">PacketTale</a><a href="https://github.com/packettale/dns-blocklist">GitHub</a><a href="index.md">Markdown</a><a href="sources.json">Source data</a></div></footer>
 </main>
 <div id="copy-status" class="copy-status" role="status" aria-live="polite" hidden></div>
 </body>
