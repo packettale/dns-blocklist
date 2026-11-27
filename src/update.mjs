@@ -164,7 +164,7 @@ export async function run({root=project,outputDir,baselineDir,fetchImpl=fetch,en
   const oldManifest=await jsonFile(join(dist,'stats.json')),oldSnapshot=oldManifest?Object.fromEntries(Object.entries(oldManifest).filter(([k])=>k!=='publishedAt')):null;
   const changed=JSON.stringify(oldSnapshot)!==JSON.stringify(snapshot),manifest={...snapshot,publishedAt:changed?new Date().toISOString():oldManifest.publishedAt};
   await writeJson(join(dist,'stats.json'),manifest);await writeJson(join(dist,'sources.json'),snapshot.sourceReports);await rm(join(dist,'coverage.json'),{force:true});
-  const notice=['# Upstream attribution and data terms','','Upstream data keeps its original licensing terms when entries are normalized. The code license does not change those terms.','','Feed files contain no comments. This notice preserves the original source headers and attribution.',''];
+  const notice=['# Upstream attribution and data terms','','Upstream data keeps its original licensing terms when entries are normalized. The MIT license for the PacketTale blocklist code does not change those terms.','','Feed files contain no comments. This notice preserves the original source headers and attribution.',''];
   for(const s of sourceReports.filter(s=>s.selected)){notice.push(`## ${s.name}`,'',`- Original: ${s.upstreamUrl}`,`- Project: ${s.homepage}`,`- Terms: ${s.license}`,`- Provenance: ${s.provenance}`,'');if(s.licenseText)notice.push(s.licenseText,'');if(s.originalHeaders.length)notice.push('```text',...s.originalHeaders,'```','');}
   await atomicWrite(join(dist,'NOTICE.md'),notice.join('\n'));
   await writePublicDocumentation(dist,manifest);

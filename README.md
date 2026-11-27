@@ -42,4 +42,4 @@ Requires Node.js 24 or later. See the [deployment guide](deploy/README.md) and [
 
 ## License
 
-The code uses the [MIT license](LICENSE). Each upstream list keeps its own licensing terms. See [attribution and licenses](https://blocklist.packettale.com/NOTICE.md).
+The PacketTale blocklist code uses the [MIT license](LICENSE). Each upstream list keeps its own licensing terms. See [attribution and licenses](https://blocklist.packettale.com/NOTICE.md).
