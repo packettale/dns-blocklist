@@ -70,7 +70,7 @@ function renderCollections(){
     for(const name of names){const combined=section.id==='combined',counts=combined?data.feeds[name]:data.categories[name],value=selection(name,counts),item=el('li',undefined,combined?'category-item combined-item':'category-item'),info=el('div',undefined,'row-info');item.dataset.category=name;
       const membershipText=combined?`${name==='protection'?data.bundles.protection.categories.length:all.length} categories · `:'';
       info.append(el('div',labelFor(name),'category-name'),el('div',`${membershipText}${number(value.count)} ${value.kind}`,'category-meta'));if(combined)info.append(membership(name,name==='protection'?data.bundles.protection.categories:all));
-      if(name==='newly-registered-domains')info.append(el('p','Optional, aggressive filtering. Newly registered domains can include legitimate websites. Enable this category only if you intend to restrict recently registered domains.','category-notice'));
+      if(name==='newly-registered-domains')info.append(el('p','This optional filter can block legitimate websites. Enable it only if you want to restrict recently registered domains.','category-notice'));
       item.append(info,actions(name,counts));list.append(item);
     }
     details.append(summary,list);container.append(details);

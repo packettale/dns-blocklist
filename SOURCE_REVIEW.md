@@ -1,6 +1,6 @@
 # Source catalogs
 
-The updater discovers official feed inventories and established curated directories:
+The updater finds feeds through these producer inventories and curated directories:
 
 - [AdGuard Hostlists Registry](https://github.com/AdguardTeam/HostlistsRegistry)
 - [Firebog](https://firebog.net/)
@@ -12,10 +12,10 @@ The updater discovers official feed inventories and established curated director
 - [Mullvad DNS-blocking configuration and custom lists](https://github.com/mullvad/dns-blocklists/blob/main/inventory/group_vars/all.yml)
 - [AdGuard Mobile ad-server rules](https://github.com/AdguardTeam/AdguardFilters/blob/master/MobileFilter/sections/adservers.txt)
 
-Additional official security feeds and producer URLs are configured in `src/sources.mjs`. Every eligible reviewed feed is included; there is no top-ten cap. Individual source metadata and current counts are generated in `dist/sources.json`.
+Additional security feeds and producer URLs are configured in `src/sources.mjs`. The updater includes every feed that passes its source checks. Source details and current counts are in `dist/sources.json`.
 
-Categorization follows the producer's definitions. Mixed feeds remain mixed; tracker lists, service-blocking policies, newly registered domains, malicious domains and IP reputation feeds are kept distinct. Alternative variants remain available as individual upstream feeds.
+Categories follow each producer's definitions. Mixed feeds stay mixed. Tracker lists, service restrictions, newly registered domains, malicious domains and IP reputation feeds have separate categories. Alternative versions are available as individual upstream feeds.
 
-The public website and its JSON exports contain included-source data only. Detailed discovery audits, review notes and rejected-source records remain in ignored local `reports/` files.
+The website and JSON exports show the sources included in the feeds. Local `reports/` files also record source checks and rejected sources; Git ignores these files.
 
-Code licensing does not override source-data terms. Public feeds retain their original producer and licensing references in `NOTICE.md`.
+Each upstream list keeps its own licensing terms. `NOTICE.md` credits the original producers and links to their terms.

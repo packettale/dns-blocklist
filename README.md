@@ -1,8 +1,8 @@
 # packettale dns-blocklist
 
-Categorized domain and IP blocklists from maintained upstream sources. Plain TXT feeds with source attribution and overlap statistics.
+Domain and IP blocklists from upstream sources, organized by category. Each feed is plain text, with source attribution and statistics showing where lists overlap.
 
-**[Website and feed catalog](https://blocklist.packettale.com/)** · **[All categories](https://blocklist.packettale.com/feeds.md)** · **[Included sources](https://blocklist.packettale.com/sources.md)**
+[Website and feed catalog](https://blocklist.packettale.com/) · [All categories](https://blocklist.packettale.com/feeds.md) · [Included sources](https://blocklist.packettale.com/sources.md)
 
 ## Feeds
 
@@ -12,21 +12,25 @@ Categorized domain and IP blocklists from maintained upstream sources. Plain TXT
 | All categories | [TXT](https://blocklist.packettale.com/domains.txt) | [TXT](https://blocklist.packettale.com/ips.txt) | [TXT](https://blocklist.packettale.com/all.txt) |
 | Ads & tracking | [TXT](https://blocklist.packettale.com/groups/ads-tracking.domains.txt) | [TXT](https://blocklist.packettale.com/groups/ads-tracking.ips.txt) | [TXT](https://blocklist.packettale.com/groups/ads-tracking.txt) |
 
-Individual categories and combined category feeds are available in the [feed catalog](https://blocklist.packettale.com/feeds.md). All-category feeds include optional content and service blocks; [protection bundle membership](https://blocklist.packettale.com/stats.json) is listed separately.
+The [feed catalog](https://blocklist.packettale.com/feeds.md) has individual categories and combined feeds. All-category feeds include optional content and service blocks. See [protection bundle membership](https://blocklist.packettale.com/stats.json) for the categories in the protection feed.
 
-Every filtering feed contains one sorted, deduplicated domain or IP per line, without hosts-file prefixes or comments. Use domain feeds for DNS filtering and IP feeds for firewalls.
+Each feed has one domain or IP address per line. Entries are sorted, duplicates are removed, and the files contain no hosts-file prefixes or comments.
 
 ## Choosing feeds
 
-Start with the categories you need. All-category feeds include optional service and content restrictions and are not recommended for general-purpose blocking. Newly registered domains can include legitimate websites. Add categories gradually, review false positives and check your device’s memory capacity before loading large feeds. Total entry counts do not measure protection quality.
+Choose the categories you need. All-category feeds include service and content restrictions that can block websites and apps you use. They are not recommended for general-purpose blocking. The newly registered domains category can also include legitimate websites.
 
-The website supports light and dark themes and shows the exact category membership of each combined feed. Mixed-purpose upstream lists remain mixed; entries are not individually separated into ads, tracking and malware. Source revision dates do not establish per-entry freshness.
+Add categories gradually and check your blocked requests if something stops working. Large feeds may exceed your device's available memory. More entries do not guarantee better protection.
+
+The website has light and dark themes. Expand a combined feed to see its categories. Mixed-purpose upstream lists stay mixed; their entries are not split into ads, tracking and malware. Source revision dates tell you when the file changed, not when each entry was checked.
 
 ## Updates
 
-Upstreams are checked every 24 hours. Feeds are rebuilt only when accepted source data, verified source dates, membership or filtering policies change. Failed checks retain the last validated snapshot. Publication times are shown in UTC. Source updated dates use the original feed’s file revision or producer timestamp. Unverified source dates are shown as —.
+The updater checks sources every 24 hours. It rebuilds feeds when accepted source data, verified source dates, feed membership or filtering policies change. If a check fails, it keeps the last validated snapshot.
 
-Configure automatic refresh on your device using a stable feed URL. Automated clients can make up to 50 requests per feed, per public IP, in each five-minute window. GET and HEAD requests share this allowance. Excess requests receive HTTP 429 with a Retry-After interval.
+Publication times use UTC. Source dates come from the original file revision or the producer's timestamp. A dash in the date column means the date could not be verified.
+
+Use a stable feed URL for automatic refresh on your device. Automated clients can make up to 50 requests per feed, per public IP, in each five-minute window. GET and HEAD requests share this allowance. Requests over the limit receive HTTP 429 and a Retry-After interval.
 
 ## Data
 
@@ -38,4 +42,4 @@ Requires Node.js 24 or later. See the [deployment guide](deploy/README.md) and [
 
 ## License
 
-Code: [MIT](LICENSE). Upstream data retains its original terms; see [attribution and licenses](https://blocklist.packettale.com/NOTICE.md).
+The code uses the [MIT license](LICENSE). Each upstream list keeps its own licensing terms. See [attribution and licenses](https://blocklist.packettale.com/NOTICE.md).
