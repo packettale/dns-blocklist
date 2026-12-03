@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile,readdir } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { join,resolve,relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,9 @@ import { isIP } from 'node:net';
 import { normalize } from './parser.mjs';
 import { publicFiles } from './verify-output.mjs';
 import {documentationFiles,renderPublicDocumentation} from './public-docs.mjs';
+
+// Website files are copied into every publication. They are not feeds.
+const webDirectory=fileURLToPath(new URL('../web/',import.meta.url));
 
 const asciiDomain=/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const reserved=new Set(['localhost','local','internal','invalid','test','example','home','arpa']);
@@ -20,10 +23,11 @@ export function normalizedKind(line){
 
 export async function validate(directory){
   const stats=JSON.parse(await readFile(join(directory,'stats.json'),'utf8'));let count=0;const verifiedHashes=new Map();
+  const webFiles=new Set(await readdir(webDirectory));
   for(const path of await publicFiles(directory)){
     if(!path.endsWith('.txt'))continue;
     const file=relative(directory,path).replaceAll('\\','/'),expected=stats.feeds[file.slice(0,-4)];
-    if(file==='robots.txt')continue;
+    if(file==='robots.txt'||webFiles.has(file))continue;
     if(stats.documentation&&Object.values(documentationFiles).includes(file))continue;
     if(!expected)throw Error(`${file}: not declared in manifest`);
     const hash=createHash('sha256'),stream=createReadStream(path,{highWaterMark:1024*1024}),prior=verifiedHashes.get(expected.sha256);

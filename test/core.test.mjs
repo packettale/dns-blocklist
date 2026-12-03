@@ -135,6 +135,9 @@ test('end-to-end builds plain feeds, counts overlap, removes upstream deletions,
   const initial=await run({root,fetchImpl:fakeFetch,discovery:false});assert.equal(initial.policy.selectedPrimary,candidates.length);
   const first=await readFile(join(root,'dist','all.txt'),'utf8');assert(first.includes('removed.demo.com'));assert(!first.includes('allow.demo.com'));assert(!first.split('\n').includes('pages.dev'));assert(!first.includes('0.0.0.0'));
   await validate(join(root,'dist'));
+  await writeFile(join(root,'dist','Inter-LICENSE.txt'),'Font license text\n');await validate(join(root,'dist'));
+  await writeFile(join(root,'dist','undeclared.txt'),'extra.demo.com\n');await assert.rejects(validate(join(root,'dist')),/undeclared\.txt: not declared in manifest/);
+  await rm(join(root,'dist','undeclared.txt'));
   mode=1;await run({root,fetchImpl:fakeFetch,discovery:false});const second=await readFile(join(root,'dist','all.txt'),'utf8');assert(!second.includes('removed.demo.com'));await validate(join(root,'dist'));
   const stable=await readFile(join(root,'dist','stats.json'),'utf8');await run({root,fetchImpl:fakeFetch,discovery:false});assert.equal(await readFile(join(root,'dist','stats.json'),'utf8'),stable);
   const disconnectMetaPath=join(root,'.cache','accepted','disconnect.meta.json'),disconnectMeta=JSON.parse(await readFile(disconnectMetaPath,'utf8'));
