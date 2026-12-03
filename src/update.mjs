@@ -168,7 +168,9 @@ export async function run({root=project,outputDir,baselineDir,fetchImpl=fetch,en
   for(const s of sourceReports.filter(s=>s.selected)){notice.push(`## ${s.name}`,'',`- Original: ${s.upstreamUrl}`,`- Project: ${s.homepage}`,`- Terms: ${s.license}`,`- Provenance: ${s.provenance}`,'');if(s.licenseText)notice.push(s.licenseText,'');if(s.originalHeaders.length)notice.push('```text',...s.originalHeaders,'```','');}
   await atomicWrite(join(dist,'NOTICE.md'),notice.join('\n'));
   await writePublicDocumentation(dist,manifest);
-  for(const file of await readdir(join(root,'web')))await copyFile(join(root,'web',file),join(dist,file));await atomicWrite(join(dist,'.nojekyll'),'');
+  // Replace website files rather than writing into existing ones, which may be read-only or links.
+  for(const file of await readdir(join(root,'web'))){const target=join(dist,file);await rm(target,{force:true});await copyFile(join(root,'web',file),target);}
+  await atomicWrite(join(dist,'.nojekyll'),'');
   await writeJson(join(reportDir,'hosting-capacity.json'),await hostingReport(dist));
   // Incremental scan avoids loading very large public feeds into memory.
   if(urlhausKey){const {scanPublicSecret}=await import('./verify-output.mjs');await scanPublicSecret(dist,urlhausKey);}

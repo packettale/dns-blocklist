@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, link, lstat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalize, parseLine, parseText, parseDisconnect, allowMatcher, publicSuffixes } from '../src/parser.mjs';
@@ -138,7 +138,8 @@ test('end-to-end builds plain feeds, counts overlap, removes upstream deletions,
   await writeFile(join(root,'dist','Inter-LICENSE.txt'),'Font license text\n');await validate(join(root,'dist'));
   await writeFile(join(root,'dist','undeclared.txt'),'extra.demo.com\n');await assert.rejects(validate(join(root,'dist')),/undeclared\.txt: not declared in manifest/);
   await rm(join(root,'dist','undeclared.txt'));
-  mode=1;await run({root,fetchImpl:fakeFetch,discovery:false});const second=await readFile(join(root,'dist','all.txt'),'utf8');assert(!second.includes('removed.demo.com'));await validate(join(root,'dist'));
+  await writeFile(join(root,'outside.html'),'outside');await rm(join(root,'dist','index.html'));await link(join(root,'outside.html'),join(root,'dist','index.html'));
+  mode=1;await run({root,fetchImpl:fakeFetch,discovery:false});assert.equal(await readFile(join(root,'outside.html'),'utf8'),'outside');assert((await lstat(join(root,'dist','index.html'))).isFile());const second=await readFile(join(root,'dist','all.txt'),'utf8');assert(!second.includes('removed.demo.com'));await validate(join(root,'dist'));
   const stable=await readFile(join(root,'dist','stats.json'),'utf8');await run({root,fetchImpl:fakeFetch,discovery:false});assert.equal(await readFile(join(root,'dist','stats.json'),'utf8'),stable);
   const disconnectMetaPath=join(root,'.cache','accepted','disconnect.meta.json'),disconnectMeta=JSON.parse(await readFile(disconnectMetaPath,'utf8'));
   disconnectMeta.parserRevision='obsolete-parser';await writeFile(disconnectMetaPath,JSON.stringify(disconnectMeta));mode=2;
